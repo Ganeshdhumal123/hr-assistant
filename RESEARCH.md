@@ -14,12 +14,13 @@
 | Option | How it works | Good for | Result (top 1 / top 3 of 18) |
 | --- | --- | --- | --- |
 | Keyword (BM25) | Scores shared words; rare words count more | Numbers, grades, section names | 12 / 15 |
-| Vector search (embeddings) | Compares meaning using vectors (tested with nomic-embed-text) | Reworded questions | 14 / 18 |
-| Hybrid | Joins both rankings (reciprocal rank fusion) | Both kinds of question | 12 / 15 |
+| Vector search (embeddings) | Compares meaning using vectors (bge-small-en-v1.5, the fastembed default) | Reworded questions | 15 / 17 |
+| Hybrid | Joins both rankings (reciprocal rank fusion) | Both kinds of question | 12 / 14 |
 
-**I chose:** embeddings (fastembed, runs inside Python), with BM25 as the backup, **because:** embeddings scored higher
-(top 3: 18 / 18 against 15 / 18), and BM25 still works if the model cannot be
-downloaded. The table used nomic-embed-text; the fastembed model must be measured again. Hybrid was no better than BM25 on this test set.
+**I chose:** embeddings (fastembed, runs inside Python), with BM25 as the backup, **because:** embeddings put the
+right section first more often (15 against 12 of 18) and in the top 3 more often (17 against 15). BM25 still works
+if the model cannot be downloaded. Hybrid was not better than BM25. An earlier run with nomic-embed-text (Ollama)
+gave 14 / 18 for embeddings.
 
 ## 3. Stopping made-up answers
 
@@ -39,21 +40,23 @@ refuses answers that need a calculation.
 `tests/eval_questions.json`: 24 questions (normal, reworded, two-part, not covered, tricks, old policy). The
 correct facts are read from the handbook by patterns. The handbook was made with my own email.
 
-These results are from before the fallback, embedding and query rewrite changes. Run `evaluate.py` again.
+| Measure | With llama3.2 (Ollama), final version |
+| --- | --- |
+| Questions in my test set | 24 |
+| Right fact | 17 / 18 |
+| Right section | 17 / 18 |
+| Not covered: said "ask HR" | 6 / 6 |
+| Covered, but said "ask HR" by mistake | 1 / 18 |
 
-| Measure | Without a model | With llama3.2 (Ollama) |
-| --- | --- | --- |
-| Questions in my test set | 24 | 24 |
-| Right fact | 13 / 18 | 11 / 18 |
-| Right section | 13 / 18 | 12 / 18 |
-| Not covered: said "ask HR" | 6 / 6 | 6 / 6 |
-| Covered, but said "ask HR" by mistake | 5 / 18 | 5 / 18 |
+Earlier versions: 13 / 18 right without a model, and 11 / 18 with llama3.2 before the stricter checks, fallback,
+embedding search and query rewrite were added. I did not measure each change on its own.
 
-**The questions it gets wrong without a model, and why:** 4 reworded questions (expense bills, client present, referral money,
-stolen computer) and 1 old-policy question. All were refused. They use different words from the handbook, or
-extra words, so too few words match.
+**The question it gets wrong, and why:** "Someone stole my work computer. How quickly must I tell IT?" was
+refused. The handbook says "laptop", "lost or stolen" and "IT desk".
 
-**What I would try next:** measure the whole assistant with and without embeddings.
+These questions were also used while improving the assistant, so accuracy on new questions is likely lower.
+
+**What I would try next:** measure the whole assistant with and without embeddings, and test on new questions.
 
 ## Sources
 
