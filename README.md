@@ -135,6 +135,8 @@ reply, and `fallback.py` answers when there is no model.
 
 If the model finds no answer, `qa.py` rewrites the question in handbook words and tries once more. The idea
 comes from the outline of https://github.com/krishnaik06/AIsystemdesign.
+Extra: in the web page (`app.py`) you can also upload a text PDF and ask questions about it.
+Scanned PDFs do not work, and tables become plain text.
 
 ### What was hard
 
