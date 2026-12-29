@@ -1,0 +1,2 @@
+pytest
+fastembed==0.10.0; python_version < "3.15"
