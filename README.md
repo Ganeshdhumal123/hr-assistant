@@ -1,160 +1,70 @@
-# AZ4C Campus Assignment, Level 4: HR policy assistant
+# HR Policy Assistant
 
-Welcome. This is the level 4 problem in AZ4C's campus drive. It should take **about 15 to 20 hours**, and you have
-**4 days** to submit it. You only need free tools: Python 3.10 or newer, Git and a GitHub account. A free local
-model (Ollama) is optional.
+This is my Level 4 project for the AZ4C Campus Challenge.
 
-Level 4 is hard on purpose. **An unfinished solution with clear reasoning can score more than a finished level 1.**
-If you run out of time, stop, and write down what works, what doesn't, and what you would do next.
+The assistant answers employee questions **only from the HR handbook** and shows the section it used.
+If the handbook does not cover a question, it says **"Please ask HR"**, because a wrong answer is worse
+than no answer.
 
-> **Keep the `assistant` folder and its function names as they are.** Our hidden tests run your code through
-> them, so a renamed or moved folder can't be graded. Add your own files and modules around them. We grade
-> one problem: if you started another level first, delete that level's folder before you hand in.
+## How to run (Windows PowerShell)
 
-## The business problem
-
-Tarangini Softworks (a made-up company) has 1,200 employees and a long employee handbook: 25 chapters, over 100
-numbered sections, tables and appendices. Every day HR answers
-the same questions: "How many leaves do I have?", "Can I work from home on Friday?", "What is the hotel limit in
-Pune?". The answers are all in the handbook, but nobody reads it.
-
-HR wants an assistant that:
-
-1. answers **only from the handbook**, never from general knowledge;
-2. says **which section** the answer comes from (for example "4.2 Earned leave"), so people can check it;
-3. replies **"Please ask HR"** when the handbook doesn't cover the question, instead of guessing.
-
-A wrong answer here is worse than no answer: an employee who is told the wrong notice period can lose money.
-
-## Get started
-
-```bash
-python data/generate.py --me your.email@example.com   # use the email your invitation was sent to
-pip install -r requirements.txt
-python -m pytest            # the sample tests: they fail until you write your code
-```
-
-`generate.py` makes **your own** `data/handbook.md` and `data/sample_qa.json`. Every student's handbook has
-different numbers, so please use the email your invitation was sent to.
-
-Read the handbook before you write code. Look for the tricky parts: an old policy replaced by a new one, exceptions,
-tables, sections that look alike, worked examples.
-
-## Step 1: research first (RESEARCH.md)
-
-Before you build, find out how this is usually done, and fill in `RESEARCH.md` (one page). Compare at least:
-
-- **Chunking:** how to split a long document (by heading, by fixed size, with overlap...). What goes wrong with each?
-- **Retrieval:** keyword search (for example BM25), vector search (embeddings), and hybrid (both). Which fits a
-  handbook full of numbers and section names?
-- **Stopping made-up answers:** how does your assistant know when the handbook doesn't answer the question?
-- **Your test set:** write **at least 20 questions** with the right answer and section (include some the handbook
-  does not cover, and some phrased differently from the handbook). Report your own accuracy on them.
-
-## Step 2: build the assistant
-
-Write `answer(question)` in `assistant/qa.py`. Its docstring is the contract:
-
-```python
-answer("How many earned leaves do I get?")
-# {"answer": "You get 18 days of earned leave a year.", "section": "4.2 Earned leave"}
-
-answer("Does the company pay for my gym?")
-# {"answer": "The handbook does not cover this. Please ask HR.", "section": None}
-```
-
-You choose the method. Some options:
-
-- **No model:** keyword retrieval plus rules to pull out the right sentence. Free, fast, and you can explain every
-  answer.
-- **With a model:** retrieve the right sections, then ask a model to answer from them only. `assistant/llm.py` calls
-  any OpenAI-compatible endpoint (Ollama on your laptop is free; Azure for Students also works). Read its docstring.
-
-You may use any library (list it in `requirements.txt`). Two rules:
-
-- Always read the handbook with `load_handbook()`: we test on a handbook you have not seen (same sections, different
-  numbers), so answers typed into your code will be wrong.
-- We test with **our own model settings** (`LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`), so don't hard-code yours, and
-  never commit an API key.
-
-## Deliverables
-
-1. A **public GitHub repository** with your code, your own tests in `tests/`, and this README with your notes below.
-2. `RESEARCH.md`, filled in.
-3. A **video of at most 5 minutes** (screen and voice): run your assistant on a few questions, including one it
-   should refuse, and explain one design choice in your own words. Upload it unlisted to YouTube, Loom or Google
-   Drive.
-
-## How we score (100 points, plus a level 4 bonus of 15)
-
-| Part | Points |
-| --- | --- |
-| Hidden tests: 30 questions on a handbook you haven't seen (right fact, right section, "ask HR" when it isn't there) | 50 |
-| RESEARCH.md: what you compared, what you chose and why, your accuracy on your own test set | 15 |
-| Video | 15 |
-| Code quality | 10 |
-| Your own tests | 5 |
-| README notes and an honest AI-use note | 5 |
-
-In the hidden tests, **a made-up answer to a question the handbook doesn't cover costs you points**; "Please ask HR"
-does not. Some questions are phrased differently from the handbook, some have two parts, and some try to trick the
-assistant.
-
-## Rules
-
-- Your own work. AI tools (ChatGPT, Copilot, others) are allowed: say how you used them in your notes. Be honest: it
-  counts, and you must be able to explain your code in the video.
-- Don't edit the generated data files. Don't commit API keys.
-
-## Submit
-
-Push your work to a public GitHub repository, then use the submit link in your invitation email to send us the
-repository link and the video link before the deadline.
-
-## Your notes
-
-### How to run (Windows PowerShell)
+I used Python 3.13. The embedding library does not install on Python 3.15.
 
 ```powershell
+git clone https://github.com/Ganeshdhumal123/hr-assistant.git
+cd hr-assistant
 py -3.13 -m venv .venv
 .venv\Scripts\python -m pip install -r requirements.txt
 .venv\Scripts\python data/generate.py --me your.email@example.com
 .venv\Scripts\python -m pytest
-.venv\Scripts\python evaluate.py
-.venv\Scripts\python compare_search.py
-.venv\Scripts\python app.py   # web page at http://127.0.0.1:8000
+.venv\Scripts\python app.py
 ```
 
-A model is optional. `assistant/llm.py` explains the settings (Ollama by default). Without a model the assistant
-uses a simple keyword fallback.
+Then open http://127.0.0.1:8000.
 
-### How it works
+For the model, I used Ollama (`ollama pull llama3.2`). Without a model, the assistant uses a simple keyword
+fallback, and it gets fewer answers right. The first run needs internet to download the embedding model.
 
-`chunking.py` splits the handbook, `embeddings.py` or `search.py` (BM25) finds sections, `qa.py` asks the model and checks the
-reply, and `fallback.py` answers when there is no model.
+To check the accuracy and compare search methods:
 
-If the model finds no answer, `qa.py` rewrites the question in handbook words and tries once more. The idea
-comes from the outline of https://github.com/krishnaik06/AIsystemdesign.
+```powershell
+.venv\Scripts\python evaluate.py
+.venv\Scripts\python compare_search.py
+```
 
-Extra: in the web page (`app.py`) you can also upload a text PDF and ask questions about it.
-Scanned PDFs do not work, and tables become plain text.
+## How it works
 
-### What was hard
+1. `chunking.py` splits the handbook into numbered sections. Old policies in Appendix A are not searched.
+2. `embeddings.py` finds the sections closest in meaning. `search.py` (BM25) is the backup.
+3. `qa.py` asks the model to answer from those sections only, then checks the section and the numbers.
+4. If that fails, it rewrites the question and tries once more.
+5. `fallback.py` tries a strict keyword answer. If it is not sure, the reply is "Please ask HR".
 
-The contents list and chapter introductions were first kept as chunks, so now only numbered sections are kept.
-Questions worded differently from the handbook are hard for keyword search.
+The web page also lets you upload a text PDF and ask questions about it. This is an extra feature.
 
-### What I compared
+## My results
 
-On my 18 covered test questions, embeddings found the right section in the top 3 for 17, BM25 for 15 and
-hybrid for 14. The assistant uses embeddings from the `fastembed` library (Python 3.10 to 3.14; the first run downloads the
-model), and BM25 if that is not available. Details are in `RESEARCH.md`.
+On 24 test questions with llama3.2: 17 of 18 covered questions were right, and all 6 uncovered questions
+were refused. These questions were also used to improve the assistant, so new questions may score lower.
+The comparison of search methods is in `RESEARCH.md`.
 
-### With more time
+## What was hard
 
-Handle calculation questions, and add more test questions.
+- Questions worded differently from the handbook, for example "present" for a gift.
+- The model once gave a wrong number of work-from-home days, so the number check had to be stricter.
+- Setup on my laptop: Python versions, virtual environments and Ollama.
 
-### AI use
+## Limits and next steps
 
-I used Claude (an AI assistant). It wrote the code, the tests, the 24 test questions and the drafts of these notes
-and `RESEARCH.md`. I ran the project and the search comparison on my computer and reported the results and errors.
+- Answers are slow on my laptop, sometimes about 2 minutes. I would try to reduce the model calls.
+- Questions that need a calculation are not handled well.
+- Scanned PDFs do not work, and tables in PDFs become plain text.
+- I would add more test questions that were not used during development.
+
+## How I used AI
+
+I used Claude (an AI assistant). It wrote the code, the tests, the 24 test questions, and the drafts of this
+README and `RESEARCH.md`. I set up and ran the project on my laptop, ran the comparisons, reported the
+errors and results, and pushed it to GitHub.
+
+The handbook idea for query rewriting came from the outline of https://github.com/krishnaik06/AIsystemdesign.
