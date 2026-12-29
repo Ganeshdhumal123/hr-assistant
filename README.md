@@ -122,6 +122,7 @@ py -3.13 -m venv .venv
 .venv\Scripts\python -m pytest
 .venv\Scripts\python evaluate.py
 .venv\Scripts\python compare_search.py
+.venv\Scripts\python app.py   # web page at http://127.0.0.1:8000
 ```
 
 A model is optional. `assistant/llm.py` explains the settings (Ollama by default). Without a model the assistant
@@ -142,8 +143,8 @@ Questions worded differently from the handbook are hard for keyword search.
 
 ### What I compared
 
-On my 18 covered test questions, embeddings found the right section in the top 3 for all 18. BM25 and hybrid did
-so for 15. The assistant uses embeddings from the `fastembed` library (Python 3.10 to 3.14; the first run downloads the
+On my 18 covered test questions, embeddings found the right section in the top 3 for 17, BM25 for 15 and
+hybrid for 14. The assistant uses embeddings from the `fastembed` library (Python 3.10 to 3.14; the first run downloads the
 model), and BM25 if that is not available. Details are in `RESEARCH.md`.
 
 ### With more time
